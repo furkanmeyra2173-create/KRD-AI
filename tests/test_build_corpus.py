@@ -32,7 +32,7 @@ def test_build_corpus_deduplicates_and_reports_rejections(tmp_path):
     assert report["counts"]["duplicate"] == 1
     assert report["counts"]["license_not_allowlisted"] == 1
     assert output.read_text(encoding="utf-8") == "print('one')\n"
-    assert json.loads(report_path.read_text(encoding="utf-8"))["licenses"] == {"MIT": 1}
+    assert json.loads(report_path.read_text(encoding="utf-8"))["licenses"] == {"Apache-2.0": 1, "MIT": 1}
 
 
 def test_build_corpus_writes_row_level_provenance_manifest(tmp_path):
