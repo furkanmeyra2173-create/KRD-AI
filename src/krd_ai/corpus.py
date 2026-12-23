@@ -7,6 +7,7 @@ import json
 from collections import Counter
 from pathlib import Path
 from typing import Any
+from urllib.parse import urlparse
 
 ALLOWED_LICENSES = {
     "MIT", "BSD-2-Clause", "BSD-3-Clause", "Apache-2.0",
@@ -16,6 +17,7 @@ MAX_RECORD_CHARS = 200_000
 
 
 def validate_record(record: Any) -> tuple[str | None, str | None]:
+    """Validate one record without guessing its license or provenance."""
     if not isinstance(record, dict):
         return None, "not_object"
     text = record.get("text")
@@ -25,20 +27,31 @@ def validate_record(record: Any) -> tuple[str | None, str | None]:
         return None, "empty_text"
     if len(text) > MAX_RECORD_CHARS:
         return None, "too_large"
-    if not isinstance(source_url, str) or not source_url.startswith(("https://", "http://")):
+    if not isinstance(source_url, str):
+        return None, "missing_or_invalid_source_url"
+    parsed = urlparse(source_url)
+    if parsed.scheme != "https" or not parsed.netloc:
         return None, "missing_or_invalid_source_url"
     if not isinstance(license_id, str) or license_id not in ALLOWED_LICENSES:
         return None, "license_not_allowlisted"
     return text.strip(), None
 
 
-def build_corpus(input_path: str | Path, output_path: str | Path, report_path: str | Path) -> dict[str, Any]:
+def build_corpus(
+    input_path: str | Path,
+    output_path: str | Path,
+    report_path: str | Path,
+    manifest_path: str | Path | None = None,
+) -> dict[str, Any]:
+    """Build a deduplicated text corpus and an optional row-level provenance manifest."""
     counts: Counter[str] = Counter()
     licenses: Counter[str] = Counter()
     seen: set[str] = set()
     accepted: list[str] = []
+    manifest: list[dict[str, Any]] = []
+
     with Path(input_path).open("r", encoding="utf-8") as source:
-        for line in source:
+        for line_number, line in enumerate(source, start=1):
             if not line.strip():
                 counts["blank_line"] += 1
                 continue
@@ -59,21 +72,47 @@ def build_corpus(input_path: str | Path, output_path: str | Path, report_path: s
             accepted.append(text)
             licenses[record["license"]] += 1
             counts["accepted"] += 1
+            manifest.append({
+                "corpus_index": len(accepted) - 1,
+                "sha256": digest,
+                "source_url": record["source_url"],
+                "license": record["license"],
+                "language": record.get("language"),
+                "source_name": record.get("source_name"),
+                "source_line": line_number,
+                "characters": len(text),
+            })
+
     if not accepted:
         raise ValueError("No usable records. Check JSONL format, source URLs, and SPDX licenses.")
+
     output = Path(output_path)
     output.parent.mkdir(parents=True, exist_ok=True)
     output.write_text("\n\n".join(accepted) + "\n", encoding="utf-8")
+
     report = {
-        "input": str(input_path), "output": str(output_path),
-        "accepted_records": len(accepted), "unique_content_sha256": len(seen),
-        "counts": dict(sorted(counts.items())), "licenses": dict(sorted(licenses.items())),
-        "allowlist": sorted(ALLOWED_LICENSES), "max_record_chars": MAX_RECORD_CHARS,
+        "input": str(input_path),
+        "output": str(output_path),
+        "accepted_records": len(accepted),
+        "unique_content_sha256": len(seen),
+        "counts": dict(sorted(counts.items())),
+        "licenses": dict(sorted(licenses.items())),
+        "allowlist": sorted(ALLOWED_LICENSES),
+        "max_record_chars": MAX_RECORD_CHARS,
+        "manifest": str(manifest_path) if manifest_path else None,
         "note": "Declared licenses and source URLs are not independently verified by this script.",
     }
     report_file = Path(report_path)
     report_file.parent.mkdir(parents=True, exist_ok=True)
     report_file.write_text(json.dumps(report, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+
+    if manifest_path:
+        manifest_file = Path(manifest_path)
+        manifest_file.parent.mkdir(parents=True, exist_ok=True)
+        manifest_file.write_text(
+            "".join(json.dumps(item, ensure_ascii=False) + "\n" for item in manifest),
+            encoding="utf-8",
+        )
     return report
 
 
@@ -82,11 +121,13 @@ def main() -> None:
     parser.add_argument("--input", required=True, help="Input UTF-8 JSONL records")
     parser.add_argument("--output", default="data/processed/corpus.txt")
     parser.add_argument("--report", default="data/processed/data_report.json")
+    parser.add_argument("--manifest", default="data/processed/corpus_manifest.jsonl")
     args = parser.parse_args()
-    report = build_corpus(args.input, args.output, args.report)
+    report = build_corpus(args.input, args.output, args.report, args.manifest)
     print(f"Accepted {report['accepted_records']} unique records.")
     print(f"Corpus: {args.output}")
     print(f"Report: {args.report}")
+    print(f"Provenance manifest: {args.manifest}")
 
 
 if __name__ == "__main__":
