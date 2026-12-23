@@ -23,7 +23,7 @@ def test_build_corpus_deduplicates_and_reports_rejections(tmp_path):
     source, output, report_path = tmp_path / "records.jsonl", tmp_path / "corpus.txt", tmp_path / "report.json"
     records = [
         {"text": "print('one')", "source_url": "https://a.test/1.py", "license": "MIT"},
-        {"text": "print('one')", "source_url": "https://b.test/1.py", "license": "MIT"},
+        {"text": "print('one')", "source_url": "https://b.test/1.py", "license": "Apache-2.0"},
         {"text": "print('two')", "source_url": "https://a.test/2.py", "license": "GPL-3.0"},
     ]
     source.write_text("\n".join(json.dumps(item) for item in records) + "\n", encoding="utf-8")
