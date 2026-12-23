@@ -1,0 +1,16 @@
+training:
+  seed: 42
+  batch_size: 8
+  gradient_accumulation_steps: 4
+  max_steps: 1000
+  learning_rate: 0.0003
+  min_learning_rate: 0.00003
+  weight_decay: 0.1
+  warmup_steps: 100
+  precision: "auto"
+  gradient_clip_norm: 1.0
+  save_interval: 100
+  evaluation_interval: 50
+
+# Adjust batch size and precision to the actual accelerator.
+# Never assume free GPU availability or fixed session duration.
