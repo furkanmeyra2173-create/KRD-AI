@@ -12,6 +12,7 @@ import yaml
 
 from krd_ai.data import TokenBatcher
 from krd_ai.model import KRDTransformer, ModelConfig, count_parameters
+from krd_ai.tokenizer import KRDTokenizer
 
 
 def load_yaml(path: str) -> dict:
@@ -24,10 +25,13 @@ def main() -> None:
     parser.add_argument("--model-config", default="config/model.yaml")
     parser.add_argument("--training-config", default="config/training.yaml")
     parser.add_argument("--tokens", default="data/processed/tokens.npy")
+    parser.add_argument("--tokenizer", default="tokenizer/krd.model")
     parser.add_argument("--output", default="checkpoints")
     args = parser.parse_args()
 
     model_cfg = ModelConfig.from_yaml(args.model_config)
+    tokenizer = KRDTokenizer(args.tokenizer)
+    model_cfg.vocab_size = tokenizer.vocab_size
     train_cfg = load_yaml(args.training_config)["training"]
     seed = int(train_cfg["seed"])
     random.seed(seed)
