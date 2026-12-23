@@ -12,14 +12,13 @@ from urllib.error import URLError
 from urllib.parse import urlsplit
 from urllib.request import Request, urlopen
 
-
 DOCS_HOST = "docs.python.org"
 USER_AGENT = "KRD-AI-Research/0.1 (documentation-example-corpus; respectful low-rate fetch)"
 MAX_PAGE_BYTES = 8 * 1024 * 1024
 
 
 def validate_docs_url(url: str) -> bool:
-    """Accept only HTTPS pages on the official Python documentation host."""
+    """Accept only HTTPS pages on the official Python 3 documentation host."""
     try:
         parsed = urlsplit(url)
     except ValueError:
@@ -27,31 +26,30 @@ def validate_docs_url(url: str) -> bool:
     return (
         parsed.scheme == "https"
         and parsed.hostname == DOCS_HOST
-        and parsed.path.startswith("/3")
+        and bool(re.match(r"^/3(?:/|\.|$)", parsed.path))
         and not parsed.username
         and not parsed.password
     )
 
 
 class PythonExampleParser(HTMLParser):
-    """Extract preformatted blocks nested inside explicitly Python-highlighted docs blocks."""
+    """Extract pre blocks nested inside explicitly Python-highlighted docs blocks."""
 
     def __init__(self) -> None:
         super().__init__(convert_charrefs=True)
-        self._python_depth = 0
-        self._pre_depth = 0
+        self._python_div_depth = 0
         self._current: list[str] | None = None
         self.examples: list[str] = []
 
     def handle_starttag(self, tag: str, attrs: list[tuple[str, str | None]]) -> None:
         attrs_dict = dict(attrs)
         classes = set((attrs_dict.get("class") or "").split())
-        if tag == "div" and any(
-            item in classes for item in {"highlight-python", "highlight-python3"}
+        if tag == "div" and (
+            self._python_div_depth
+            or classes.intersection({"highlight-python", "highlight-python3"})
         ):
-            self._python_depth += 1
-        if tag == "pre" and self._python_depth and self._current is None:
-            self._pre_depth = 1
+            self._python_div_depth += 1
+        if tag == "pre" and self._python_div_depth and self._current is None:
             self._current = []
 
     def handle_startendtag(self, tag: str, attrs: list[tuple[str, str | None]]) -> None:
@@ -64,9 +62,8 @@ class PythonExampleParser(HTMLParser):
             if value and not self._looks_like_interactive_session(value):
                 self.examples.append(value)
             self._current = None
-            self._pre_depth = 0
-        elif tag == "div" and self._python_depth:
-            self._python_depth -= 1
+        elif tag == "div" and self._python_div_depth:
+            self._python_div_depth -= 1
 
     def handle_data(self, data: str) -> None:
         if self._current is not None:
@@ -74,10 +71,7 @@ class PythonExampleParser(HTMLParser):
 
     @staticmethod
     def _looks_like_interactive_session(value: str) -> bool:
-        return any(
-            re.match(r"^\s*(>>>|\.\.\.)", line)
-            for line in value.splitlines()
-        )
+        return any(re.match(r"^\s*(>>>|\.\.\.)", line) for line in value.splitlines())
 
 
 def extract_python_examples(html: str) -> list[str]:
