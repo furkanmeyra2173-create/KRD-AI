@@ -37,7 +37,20 @@ class ModelConfig:
     def from_yaml(cls, path: str | Path) -> "ModelConfig":
         with Path(path).open("r", encoding="utf-8") as handle:
             raw: dict[str, Any] = yaml.safe_load(handle)
-        return cls(**raw["model"])
+        values = raw["model"]
+        allowed = {
+            "vocab_size",
+            "context_length",
+            "hidden_size",
+            "num_layers",
+            "num_heads",
+            "intermediate_size",
+            "dropout",
+            "bias",
+            "tie_embeddings",
+        }
+        # Ignore metadata such as name/version/architecture in the YAML file.
+        return cls(**{key: value for key, value in values.items() if key in allowed})
 
 
 class RMSNorm(nn.Module):
