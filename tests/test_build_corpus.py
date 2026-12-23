@@ -2,15 +2,11 @@ import json
 
 import pytest
 
-from scripts.build_corpus import build_corpus, validate_record
+from krd_ai.corpus import build_corpus, validate_record
 
 
 def test_validate_record_requires_exact_allowlisted_license():
-    base = {
-        "text": "print('hello')",
-        "source_url": "https://example.com/code.py",
-        "license": "MIT",
-    }
+    base = {"text": "print('hello')", "source_url": "https://example.com/code.py", "license": "MIT"}
     assert validate_record(base) == ("print('hello')", None)
     rejected, reason = validate_record({**base, "license": "MIT OR GPL-3.0"})
     assert rejected is None
@@ -24,18 +20,14 @@ def test_validate_record_rejects_missing_provenance():
 
 
 def test_build_corpus_deduplicates_and_reports_rejections(tmp_path):
-    source = tmp_path / "records.jsonl"
-    output = tmp_path / "corpus.txt"
-    report_path = tmp_path / "report.json"
+    source, output, report_path = tmp_path / "records.jsonl", tmp_path / "corpus.txt", tmp_path / "report.json"
     records = [
         {"text": "print('one')", "source_url": "https://a.test/1.py", "license": "MIT"},
         {"text": "print('one')", "source_url": "https://b.test/1.py", "license": "MIT"},
         {"text": "print('two')", "source_url": "https://a.test/2.py", "license": "GPL-3.0"},
     ]
     source.write_text("\n".join(json.dumps(item) for item in records) + "\n", encoding="utf-8")
-
     report = build_corpus(source, output, report_path)
-
     assert report["accepted_records"] == 1
     assert report["counts"]["duplicate"] == 1
     assert report["counts"]["license_not_allowlisted"] == 1
