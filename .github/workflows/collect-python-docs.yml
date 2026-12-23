@@ -1,0 +1,52 @@
+name: Collect Python documentation corpus
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  collect:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Collect official Python documentation examples
+        env:
+          PYTHONPATH: src
+        run: |
+          python scripts/collect_python_docs.py \
+            --urls data/raw/python_docs_pages.txt \
+            --output /tmp/python_docs.jsonl \
+            --delay 1.0
+
+      - name: Build validated corpus and provenance manifest
+        env:
+          PYTHONPATH: src
+        run: |
+          python scripts/build_corpus.py \
+            --input /tmp/python_docs.jsonl \
+            --output /tmp/python_docs_corpus.txt \
+            --report /tmp/python_docs_report.json \
+            --manifest /tmp/python_docs_manifest.jsonl
+          cat /tmp/python_docs_report.json
+
+      - name: Upload corpus and provenance artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: krd-ai-python-docs-corpus
+          path: |
+            /tmp/python_docs.jsonl
+            /tmp/python_docs_corpus.txt
+            /tmp/python_docs_report.json
+            /tmp/python_docs_manifest.jsonl
+          if-no-files-found: error
+          retention-days: 30
