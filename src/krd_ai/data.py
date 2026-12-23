@@ -14,19 +14,18 @@ def encode_text_file(
     tokenizer_path: str | Path,
     output_path: str | Path,
 ) -> int:
-    """Encode a UTF-8 text corpus into a compact uint16 NumPy array."""
+    """Encode the complete UTF-8 corpus, preserving blank lines and code layout."""
     tokenizer = KRDTokenizer(tokenizer_path)
     if tokenizer.vocab_size > np.iinfo(np.uint16).max:
         raise ValueError("This data format supports vocabularies up to 65535 tokens")
 
-    all_ids: list[int] = []
-    with Path(input_path).open("r", encoding="utf-8") as handle:
-        for line in handle:
-            if line.strip():
-                all_ids.extend(tokenizer.encode(line, add_eos=True))
+    text = Path(input_path).read_text(encoding="utf-8")
+    if not text.strip():
+        raise ValueError("The input corpus contains no non-empty text")
 
+    all_ids = tokenizer.encode(text, add_eos=True)
     if not all_ids:
-        raise ValueError("The input corpus contains no non-empty lines")
+        raise ValueError("The input corpus produced no token IDs")
 
     destination = Path(output_path)
     destination.parent.mkdir(parents=True, exist_ok=True)
