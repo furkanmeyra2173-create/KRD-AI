@@ -35,6 +35,38 @@ def test_build_corpus_deduplicates_and_reports_rejections(tmp_path):
     assert json.loads(report_path.read_text(encoding="utf-8"))["licenses"] == {"MIT": 1}
 
 
+def test_build_corpus_writes_row_level_provenance_manifest(tmp_path):
+    source = tmp_path / "records.jsonl"
+    output = tmp_path / "corpus.txt"
+    report_path = tmp_path / "report.json"
+    manifest_path = tmp_path / "manifest.jsonl"
+    record = {
+        "text": "def square(x):\\n    return x * x",
+        "source_url": "https://example.com/square.py",
+        "license": "CC0-1.0",
+        "language": "python",
+        "source_name": "test-source",
+    }
+    source.write_text(json.dumps(record) + "\\n", encoding="utf-8")
+
+    report = build_corpus(source, output, report_path, manifest_path)
+    manifest = [json.loads(line) for line in manifest_path.read_text(encoding="utf-8").splitlines()]
+
+    assert report["accepted_records"] == 1
+    assert report["manifest"] == str(manifest_path)
+    assert manifest[0]["corpus_index"] == 0
+    assert manifest[0]["source_url"] == record["source_url"]
+    assert manifest[0]["license"] == "CC0-1.0"
+    assert len(manifest[0]["sha256"]) == 64
+
+
+def test_validate_record_requires_https():
+    base = {"text": "x = 1", "source_url": "http://example.com/x.py", "license": "MIT"}
+    text, reason = validate_record(base)
+    assert text is None
+    assert reason == "missing_or_invalid_source_url"
+
+
 def test_build_corpus_fails_when_nothing_is_usable(tmp_path):
     source = tmp_path / "empty.jsonl"
     source.write_text("", encoding="utf-8")
