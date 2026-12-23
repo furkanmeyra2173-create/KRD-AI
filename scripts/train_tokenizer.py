@@ -1,10 +1,13 @@
-"""Train KRD AI's own SentencePiece tokenizer from a licensed text corpus."""
+"""Train KRD AI's own code-whitespace-preserving SentencePiece BPE tokenizer."""
 from __future__ import annotations
 
 import argparse
 from pathlib import Path
 
 import sentencepiece as spm
+
+NEWLINE_TOKEN = "<|krd_nl|>"
+TAB_TOKEN = "<|krd_tab|>"
 
 
 def main() -> None:
@@ -27,15 +30,19 @@ def main() -> None:
         model_prefix=str(prefix),
         vocab_size=args.vocab_size,
         model_type="bpe",
-        character_coverage=0.9995,
+        character_coverage=1.0,
         pad_id=0,
         unk_id=1,
         bos_id=2,
         eos_id=3,
         hard_vocab_limit=False,
         shuffle_input_sentence=True,
+        normalization_rule_name="identity",
+        remove_extra_whitespaces=False,
+        user_defined_symbols=[NEWLINE_TOKEN, TAB_TOKEN],
     )
     print(f"Tokenizer saved: {prefix}.model and {prefix}.vocab")
+    print("Code whitespace: lossless newline/tab marker tokens enabled.")
 
 
 if __name__ == "__main__":
