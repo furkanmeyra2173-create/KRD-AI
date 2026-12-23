@@ -46,6 +46,7 @@ def test_build_corpus_writes_row_level_provenance_manifest(tmp_path):
         "license": "CC0-1.0",
         "language": "python",
         "source_name": "test-source",
+        "retrieved_at": "2026-12-23T12:00:00+00:00",
     }
     source.write_text(json.dumps(record) + "\n", encoding="utf-8")
 
@@ -57,6 +58,7 @@ def test_build_corpus_writes_row_level_provenance_manifest(tmp_path):
     assert manifest[0]["corpus_index"] == 0
     assert manifest[0]["source_url"] == record["source_url"]
     assert manifest[0]["license"] == "CC0-1.0"
+    assert manifest[0]["retrieved_at"] == record["retrieved_at"]
     assert len(manifest[0]["sha256"]) == 64
 
 
