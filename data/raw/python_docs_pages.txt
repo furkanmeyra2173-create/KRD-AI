@@ -1,0 +1,15 @@
+# Official Python documentation pages only. Examples are dual-licensed under PSF-2.0 and 0BSD.
+# The collector accepts only HTTPS docs.python.org /3... URLs.
+https://docs.python.org/3/tutorial/introduction.html
+https://docs.python.org/3/tutorial/controlflow.html
+https://docs.python.org/3/tutorial/datastructures.html
+https://docs.python.org/3/tutorial/modules.html
+https://docs.python.org/3/tutorial/errors.html
+https://docs.python.org/3/library/pathlib.html
+https://docs.python.org/3/library/argparse.html
+https://docs.python.org/3/library/dataclasses.html
+https://docs.python.org/3/library/itertools.html
+https://docs.python.org/3/library/collections.html
+https://docs.python.org/3/library/json.html
+https://docs.python.org/3/library/unittest.html
+https://docs.python.org/3/library/asyncio.html
