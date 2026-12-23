@@ -29,4 +29,4 @@ The first prototype is a research baseline, not a GPT-Ada competitor.
 
 The project is managed from an Android phone. Use a browser-based or remote Python environment for training; a phone is suitable for editing and project management, not for training a frontier-scale model.
 
-See [docs/ROADMAP.md](docs/ROADMAP.md) and [docs/COMPUTE_REALITY.md](docs/COMPUTE_REALITY.md).
+See [docs/ROADMAP.md](docs/ROADMAP.md), [docs/COMPUTE_REALITY.md](docs/COMPUTE_REALITY.md), and [docs/DATASET_VALIDATION.md](docs/DATASET_VALIDATION.md) for the data pipeline and archive checks.
