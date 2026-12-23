@@ -21,5 +21,12 @@ jobs:
           python -m pip install --upgrade pip
           pip install -e .
           pip install pytest
+      - name: Build original seed corpus
+        run: |
+          python scripts/build_corpus.py \
+            --input data/seed/krd_seed.jsonl \
+            --output /tmp/krd-seed-corpus.txt \
+            --report /tmp/krd-seed-report.json \
+            --manifest /tmp/krd-seed-manifest.jsonl
       - name: Run tests
         run: pytest -q
