@@ -27,6 +27,26 @@ Acquisition rules:
 
 This is a low-risk starter source for validating the acquisition pipeline. It is not a substitute for a large pretraining corpus.
 
+### TheAlgorithms/Python — NEXT SOURCE CANDIDATE, WITH FILE-LEVEL FILTERING
+
+The official repository currently declares the MIT license, and its contribution guide says merged contributions are distributed under MIT. At pinned commit `9059f70e80e3be3c987b9e7c20d63f5053b0d440`, the Git tree contains 1,608 Python files totalling approximately 4.60 MB. This is a useful next source for algorithms and data-structure implementations, but it is still a small supplementary corpus rather than a broad code pretraining dataset.
+
+References:
+- Repository and license: https://github.com/TheAlgorithms/Python
+- MIT license text: https://github.com/TheAlgorithms/Python/blob/master/LICENSE.md
+- Contribution terms: https://github.com/TheAlgorithms/Python/blob/master/CONTRIBUTING.md
+- Pinned source revision: https://github.com/TheAlgorithms/Python/tree/9059f70e80e3be3c987b9e7c20d63f5053b0d440
+
+Acquisition gates before adding it:
+1. Download only the pinned repository archive; do not follow the moving `master` branch during a dataset build.
+2. Verify and preserve the repository's MIT license text and contribution terms in the dataset artifact.
+3. Include only Python source files from the repository; exclude vendored dependencies, generated files, caches, and binary files.
+4. Scan file headers for explicit conflicting license notices or SPDX identifiers and reject any file that is not clearly covered by the repository's MIT terms.
+5. Record the pinned commit, exact repository path, raw source URL, content hash, and declared license for every accepted file.
+6. Keep the collector's source allowlist explicit and test archive path traversal, file-size limits, and license-header rejection.
+
+This source is suitable for the next controlled ingestion step, not a claim that the resulting corpus will be large enough for competitive pretraining.
+
 ### The Stack v2 — NOT FOR THE FIRST RUN
 
 The dataset is gated; bulk download requires an agreement with Software Heritage and INRIA. Its files represent code under many original licenses, and users must comply with those original terms and training principles. The v2 ID tables do not themselves contain source text. Do not ingest without approved access, current terms review, and file-level provenance handling.
