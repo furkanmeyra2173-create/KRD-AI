@@ -129,7 +129,7 @@ def validate_archive(archive_path: str | Path) -> dict[str, Any]:
                 )
         license_counts[license_id] = license_counts.get(license_id, 0) + 1
 
-    expected_corpus = "\\n\\n".join(unique_texts) + "\\n"
+    expected_corpus = "\n\n".join(unique_texts) + "\n"
     if corpus != expected_corpus:
         raise ValueError("Corpus text does not match the deduplicated raw JSONL records")
 
