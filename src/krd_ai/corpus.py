@@ -46,7 +46,7 @@ def build_corpus(
     """Build a deduplicated text corpus and an optional row-level provenance manifest."""
     counts: Counter[str] = Counter()
     licenses: Counter[str] = Counter()
-    seen: set[str] = set()
+    index_by_hash: dict[str, int] = {}
     accepted: list[str] = []
     manifest: list[dict[str, Any]] = []
 
@@ -65,15 +65,18 @@ def build_corpus(
                 counts[reason] += 1
                 continue
             digest = hashlib.sha256(text.encode("utf-8")).hexdigest()
-            if digest in seen:
+            is_duplicate = digest in index_by_hash
+            if is_duplicate:
                 counts["duplicate"] += 1
-                continue
-            seen.add(digest)
-            accepted.append(text)
+                corpus_index = index_by_hash[digest]
+            else:
+                corpus_index = len(accepted)
+                index_by_hash[digest] = corpus_index
+                accepted.append(text)
+                counts["accepted"] += 1
             licenses[record["license"]] += 1
-            counts["accepted"] += 1
             manifest.append({
-                "corpus_index": len(accepted) - 1,
+                "corpus_index": corpus_index,
                 "sha256": digest,
                 "source_url": record["source_url"],
                 "license": record["license"],
@@ -81,6 +84,7 @@ def build_corpus(
                 "source_name": record.get("source_name"),
                 "source_line": line_number,
                 "characters": len(text),
+                "duplicate": is_duplicate,
             })
 
     if not accepted:
@@ -94,7 +98,8 @@ def build_corpus(
         "input": str(input_path),
         "output": str(output_path),
         "accepted_records": len(accepted),
-        "unique_content_sha256": len(seen),
+        "unique_content_sha256": len(index_by_hash),
+        "source_records": len(manifest),
         "counts": dict(sorted(counts.items())),
         "licenses": dict(sorted(licenses.items())),
         "allowlist": sorted(ALLOWED_LICENSES),
