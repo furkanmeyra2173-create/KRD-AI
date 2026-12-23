@@ -1,15 +1,12 @@
 # Raw training data
 
-Place only text you are legally permitted to use here.
+Place only code/text that you have permission to use here. For the initial provenance-aware format, use one JSON object per line as documented in [DATA_POLICY.md](../../docs/DATA_POLICY.md).
 
-For every corpus, record:
-- source and original URL or acquisition method
-- license and relevant usage restrictions
-- collection date
-- language and approximate size
-- filtering and deduplication steps
+Required fields per record:
+- `text`: source text
+- `source_url`: canonical HTTPS/HTTP URL
+- `license`: exact SPDX identifier from the importer's allowlist
 
-Do not place private data, credentials, personal information, or scraped content
-whose license or permission is unclear in this repository.
+Optional fields: `language`, `source_name`.
 
-Large corpora are intentionally excluded from Git.
+Never add private repositories, secrets, credentials, personal data, or code with unknown/ambiguous licensing. Raw datasets are intentionally excluded from Git.
