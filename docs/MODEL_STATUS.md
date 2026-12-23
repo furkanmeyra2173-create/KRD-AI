@@ -13,27 +13,39 @@ This document tracks the model itself. Application UI work is deliberately out o
 - Tied token embeddings (configurable)
 - Next-token loss
 - Autoregressive token generation
-- SentencePiece BPE tokenizer wrapper and tokenizer-training script
+- SentencePiece BPE tokenizer training and wrapper
+- Dedicated newline/tab tokens so code indentation and line breaks survive tokenizer encode/decode
 - Text-corpus tokenization and random next-token batch sampling
 - Basic pretraining loop with validation loss and checkpoint saving
+- Provenance-aware corpus builder and Python documentation collector
+- Four-file ZIP archive validator and automated validation step in the collector workflow
 - Unit tests and GitHub Actions test workflow
+
+## Current data status
+
+- A starter corpus has been collected from 13 official Python documentation pages.
+- The artifact contains 169 unique examples, all marked 0BSD, with source URLs and retrieval timestamps.
+- The corpus is approximately 50.5 KB of text. It is useful for pipeline testing, not meaningful model pretraining.
+- The archive validator checks internal consistency and metadata claims; it does not independently audit the legal status of every example.
+- More diverse, sufficiently large, explicitly licensed code data is required before a serious training run.
 
 ## Not yet verified
 
-- Automated tests have been added but must pass in GitHub Actions before the implementation is considered validated.
-- No tokenizer has been trained yet.
-- No training corpus has been selected, licensed, prepared, or tokenized yet.
+- The latest tokenizer whitespace-preservation changes are awaiting GitHub Actions test results.
+- No tokenizer model has been committed or treated as a final vocabulary.
 - No model checkpoint has been trained.
 - No coding capability has been measured.
 
 ## Required next gates
 
-1. Make CI pass and fix all failures.
-2. Train tokenizer on a documented, legally usable corpus.
-3. Validate token IDs and dataset splits.
-4. Run a tiny overfit test: the model should learn a very small sample.
-5. Run a short pretraining experiment and track train/validation loss.
-6. Add checkpoint resume and deterministic evaluation.
-7. Build coding-focused tests in an isolated execution environment.
+1. Confirm all current CI tests pass.
+2. Regenerate the corpus artifact with the ZIP validation step enabled.
+3. Expand the corpus with diverse, clearly licensed code sources.
+4. Train and round-trip-test the tokenizer on the expanded corpus.
+5. Validate token IDs, sequence boundaries, and dataset splits.
+6. Run a tiny overfit test: the model should learn a very small sample.
+7. Run a short pretraining experiment and track train/validation loss.
+8. Add checkpoint resume and deterministic evaluation.
+9. Build coding-focused tests in an isolated execution environment.
 
 Do not claim model quality based on parameter count or training loss alone. Report measured results, dataset provenance, compute used, and limitations.
