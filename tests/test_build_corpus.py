@@ -41,13 +41,13 @@ def test_build_corpus_writes_row_level_provenance_manifest(tmp_path):
     report_path = tmp_path / "report.json"
     manifest_path = tmp_path / "manifest.jsonl"
     record = {
-        "text": "def square(x):\\n    return x * x",
+        "text": "def square(x):\n    return x * x",
         "source_url": "https://example.com/square.py",
         "license": "CC0-1.0",
         "language": "python",
         "source_name": "test-source",
     }
-    source.write_text(json.dumps(record) + "\\n", encoding="utf-8")
+    source.write_text(json.dumps(record) + "\n", encoding="utf-8")
 
     report = build_corpus(source, output, report_path, manifest_path)
     manifest = [json.loads(line) for line in manifest_path.read_text(encoding="utf-8").splitlines()]
