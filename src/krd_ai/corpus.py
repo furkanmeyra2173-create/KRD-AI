@@ -82,6 +82,7 @@ def build_corpus(
                 "license": record["license"],
                 "language": record.get("language"),
                 "source_name": record.get("source_name"),
+                "retrieved_at": record.get("retrieved_at"),
                 "source_line": line_number,
                 "characters": len(text),
                 "duplicate": is_duplicate,
