@@ -27,14 +27,18 @@ Create a UTF-8 JSON Lines file. Each line is one JSON object:
 
 Required fields: `text`, `source_url`, `license`. Optional fields: `language`, `source_name`.
 
-Do not put private code, secrets, credentials, personal data, malware, or code without permission into the corpus. Keep original license notices and attribution records where required. The importer does not independently verify that a declared license is accurate.
+The importer requires HTTPS source URLs. Do not put private code, secrets, credentials, personal data, malware, or code without permission into the corpus. Keep original license notices and attribution records where required. The importer does not independently verify that a declared license is accurate.
 
-## Build a corpus
+## Build a corpus and provenance manifest
 
 ```bash
-python scripts/build_corpus.py --input data/raw/records.jsonl --output data/processed/corpus.txt --report data/processed/data_report.json
+python scripts/build_corpus.py --input data/raw/records.jsonl --output data/processed/corpus.txt --report data/processed/data_report.json --manifest data/processed/corpus_manifest.jsonl
 ```
 
-The importer rejects invalid records, non-allowlisted licenses, empty text, and oversized examples. Exact duplicate content is included only once. The report records accepted/rejected counts by reason and the licenses represented.
+The importer rejects invalid records, non-allowlisted licenses, empty text, and oversized examples. Exact duplicate content is included only once. The report records accepted/rejected counts by reason and license. The JSONL manifest preserves each accepted row's SHA-256, source URL, declared license, language, source name, original line number, and corpus index.
 
 Raw and processed datasets are ignored by Git. Do not commit downloaded corpora or model checkpoints.
+
+## Original seed examples
+
+`data/seed/krd_seed.jsonl` contains 30 original Python examples declared under CC0-1.0. It is only a smoke-test fixture for the data pipeline; it is not large or diverse enough for useful model training. See [the seed dataset notes](../data/seed/README.md).
