@@ -27,6 +27,11 @@ def main() -> None:
     parser.add_argument("--tokens", default="data/processed/tokens.npy")
     parser.add_argument("--tokenizer", default="tokenizer/krd.model")
     parser.add_argument("--output", default="checkpoints")
+    parser.add_argument(
+        "--resume",
+        default=None,
+        help="Optional checkpoint path to resume model and optimizer state",
+    )
     args = parser.parse_args()
 
     model_cfg = ModelConfig.from_yaml(args.model_config)
@@ -84,6 +89,22 @@ def main() -> None:
     save_interval = int(train_cfg["save_interval"])
     grad_clip = float(train_cfg["gradient_clip_norm"])
 
+    start_step = 0
+    if args.resume:
+        resume_path = Path(args.resume)
+        if not resume_path.is_file():
+            raise FileNotFoundError(resume_path)
+        checkpoint = torch.load(resume_path, map_location=device, weights_only=True)
+        model.load_state_dict(checkpoint["model_state_dict"])
+        optimizer.load_state_dict(checkpoint["optimizer_state_dict"])
+        start_step = int(checkpoint["step"])
+        if start_step >= max_steps:
+            raise ValueError(
+                f"Checkpoint step {start_step} already reaches max_steps={max_steps}; "
+                "increase max_steps to continue training."
+            )
+        print(f"Resuming from step {start_step}: {resume_path}")
+
     use_amp = device.type == "cuda" and train_cfg.get("precision", "auto") != "fp32"
     amp_dtype = (
         torch.bfloat16
@@ -120,7 +141,7 @@ def main() -> None:
         return sum(losses) / len(losses)
 
     model.train()
-    for step in range(max_steps):
+    for step in range(start_step, max_steps):
         lr = learning_rate(step)
         for group in optimizer.param_groups:
             group["lr"] = lr
