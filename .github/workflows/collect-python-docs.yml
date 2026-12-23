@@ -39,6 +39,20 @@ jobs:
             --manifest /tmp/python_docs_manifest.jsonl
           cat /tmp/python_docs_report.json
 
+      - name: Validate the exact four-file ZIP bundle
+        env:
+          PYTHONPATH: src
+        run: |
+          cd /tmp
+          zip -q -j /tmp/krd-ai-python-docs-corpus.zip \
+            /tmp/python_docs.jsonl \
+            /tmp/python_docs_corpus.txt \
+            /tmp/python_docs_report.json \
+            /tmp/python_docs_manifest.jsonl
+          cd "$GITHUB_WORKSPACE"
+          python scripts/validate_corpus_archive.py \
+            --archive /tmp/krd-ai-python-docs-corpus.zip
+
       - name: Upload corpus and provenance artifacts
         uses: actions/upload-artifact@v4
         with:
