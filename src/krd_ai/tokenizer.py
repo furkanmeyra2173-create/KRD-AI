@@ -1,14 +1,24 @@
-"""SentencePiece tokenizer wrapper used by KRD AI."""
+"""SentencePiece wrapper with lossless code-whitespace handling."""
 from __future__ import annotations
 
 from pathlib import Path
 
 import sentencepiece as spm
 
+NEWLINE_TOKEN = "<|krd_nl|>"
+TAB_TOKEN = "<|krd_tab|>"
+
 
 class KRDTokenizer:
     def __init__(self, model_path: str | Path) -> None:
         self.processor = spm.SentencePieceProcessor(model_file=str(model_path))
+        self.newline_id = self.processor.piece_to_id(NEWLINE_TOKEN)
+        self.tab_id = self.processor.piece_to_id(TAB_TOKEN)
+        if self.newline_id == self.unk_id or self.tab_id == self.unk_id:
+            raise ValueError(
+                "Tokenizer model is missing KRD whitespace tokens. "
+                "Retrain it with scripts/train_tokenizer.py."
+            )
 
     @property
     def vocab_size(self) -> int:
@@ -31,7 +41,15 @@ class KRDTokenizer:
         return self.processor.eos_id()
 
     def encode(self, text: str, add_bos: bool = False, add_eos: bool = False) -> list[int]:
-        ids = self.processor.encode(text, out_type=int)
+        """Encode text while representing line breaks and tabs as dedicated tokens."""
+        normalized = text.replace("\r\n", "\n").replace("\r", "\n")
+        ids: list[int] = []
+        for line_index, line in enumerate(normalized.split("\n")):
+            if line_index:
+                ids.append(self.newline_id)
+            if "\t" in line:
+                line = line.replace("\t", TAB_TOKEN)
+            ids.extend(self.processor.encode(line, out_type=int))
         if add_bos and self.bos_id >= 0:
             ids.insert(0, self.bos_id)
         if add_eos and self.eos_id >= 0:
@@ -39,4 +57,16 @@ class KRDTokenizer:
         return ids
 
     def decode(self, ids: list[int]) -> str:
-        return self.processor.decode(ids)
+        """Decode dedicated newline/tab markers back to their exact code whitespace."""
+        lines: list[str] = []
+        current_line: list[int] = []
+        for token_id in ids:
+            if token_id == self.newline_id:
+                lines.append(
+                    self.processor.decode(current_line).replace(TAB_TOKEN, "\t")
+                )
+                current_line = []
+            else:
+                current_line.append(int(token_id))
+        lines.append(self.processor.decode(current_line).replace(TAB_TOKEN, "\t"))
+        return "\n".join(lines)
