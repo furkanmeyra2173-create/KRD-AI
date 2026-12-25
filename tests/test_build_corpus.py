@@ -74,3 +74,19 @@ def test_build_corpus_fails_when_nothing_is_usable(tmp_path):
     source.write_text("", encoding="utf-8")
     with pytest.raises(ValueError, match="No usable records"):
         build_corpus(source, tmp_path / "out.txt", tmp_path / "report.json")
+
+
+
+def test_project_gutenberg_custom_license_requires_verified_provenance():
+    from krd_ai.corpus import validate_record
+
+    base = {
+        "text": "A sufficiently long sample paragraph for provenance validation.",
+        "source_url": "https://www.gutenberg.org/cache/epub/1342/pg1342.txt",
+        "license": "LicenseRef-PG-US-PD",
+        "author_death_year": 1817,
+        "rights_basis": "Project Gutenberg header states public domain in the USA.",
+    }
+    assert validate_record(base)[1] is None
+    assert validate_record({**base, "author_death_year": 1960})[1] == "missing_or_ineligible_author_death_year"
+    assert validate_record({**base, "source_url": "https://example.com/book.txt"})[1] == "invalid_gutenberg_source"
