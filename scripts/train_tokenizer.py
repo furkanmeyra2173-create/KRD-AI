@@ -20,8 +20,8 @@ def main() -> None:
     source = Path(args.input)
     if not source.is_file():
         raise FileNotFoundError(source)
-    if args.vocab_size < 256:
-        raise ValueError("vocab-size must be at least 256")
+    if args.vocab_size < 300:
+        raise ValueError("vocab-size must be at least 300 (byte fallback requires 256 byte tokens)")
 
     prefix = Path(args.model_prefix)
     prefix.parent.mkdir(parents=True, exist_ok=True)
@@ -31,6 +31,7 @@ def main() -> None:
         vocab_size=args.vocab_size,
         model_type="bpe",
         character_coverage=1.0,
+        byte_fallback=True,
         pad_id=0,
         unk_id=1,
         bos_id=2,
