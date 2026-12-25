@@ -24,7 +24,7 @@ def _license_header_is_mit(source: str) -> bool:
     """Reject explicit SPDX headers that conflict with the repository MIT grant."""
     header = "\n".join(source.splitlines()[:40])
     identifiers = re.findall(
-        r"SPDX-License-Identifier:\\s*([^\\r\\n*]+)", header, flags=re.IGNORECASE
+        r"SPDX-License-Identifier:\s*([^\r\n*]+)", header, flags=re.IGNORECASE
     )
     return all(identifier.strip() == "MIT" for identifier in identifiers)
 
