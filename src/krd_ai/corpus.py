@@ -11,7 +11,7 @@ from urllib.parse import urlparse
 
 ALLOWED_LICENSES = {
     "MIT", "BSD-2-Clause", "BSD-3-Clause", "Apache-2.0",
-    "ISC", "0BSD", "Unlicense", "CC0-1.0",
+    "ISC", "0BSD", "Unlicense", "CC0-1.0", "LicenseRef-PG-US-PD",
 }
 MAX_RECORD_CHARS = 200_000
 
@@ -34,6 +34,14 @@ def validate_record(record: Any) -> tuple[str | None, str | None]:
         return None, "missing_or_invalid_source_url"
     if not isinstance(license_id, str) or license_id not in ALLOWED_LICENSES:
         return None, "license_not_allowlisted"
+    if license_id == "LicenseRef-PG-US-PD":
+        if "gutenberg.org" not in parsed.hostname.lower():
+            return None, "invalid_gutenberg_source"
+        death_year = record.get("author_death_year")
+        if not isinstance(death_year, int) or death_year > 1955:
+            return None, "missing_or_ineligible_author_death_year"
+        if not isinstance(record.get("rights_basis"), str) or not record["rights_basis"].strip():
+            return None, "missing_rights_basis"
     return text.strip(), None
 
 
@@ -83,6 +91,9 @@ def build_corpus(
                 "language": record.get("language"),
                 "source_name": record.get("source_name"),
                 "retrieved_at": record.get("retrieved_at"),
+                "author_death_year": record.get("author_death_year"),
+                "rights_basis": record.get("rights_basis"),
+                "source_record": record.get("source_record"),
                 "source_line": line_number,
                 "characters": len(text),
                 "duplicate": is_duplicate,
@@ -106,7 +117,7 @@ def build_corpus(
         "allowlist": sorted(ALLOWED_LICENSES),
         "max_record_chars": MAX_RECORD_CHARS,
         "manifest": str(manifest_path) if manifest_path else None,
-        "note": "Declared licenses and source URLs are not independently verified by this script.",
+        "note": "Declared licenses and source URLs are not independently verified by this script. LicenseRef-PG-US-PD is a project-specific marker requiring a Project Gutenberg source, an explicit rights basis, and an author death year no later than 1955; check local law before redistribution.",
     }
     report_file = Path(report_path)
     report_file.parent.mkdir(parents=True, exist_ok=True)
