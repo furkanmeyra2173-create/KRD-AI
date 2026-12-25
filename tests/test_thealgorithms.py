@@ -16,7 +16,7 @@ def make_archive():
         archive.writestr(root + "LICENSE.md", "MIT License\nPermission is hereby granted.")
         archive.writestr(
             root + "CONTRIBUTING.md",
-            "Your work will be distributed under the MIT License once your pull request is merged.",
+            "Your work will be distributed under the [MIT License](LICENSE.md) once your pull request is merged.",
         )
         archive.writestr(root + "sorts/quick_sort.py", "def quick_sort(items):\n    return sorted(items)\n")
         archive.writestr(root + "tests/test_sort.py", "def test_sort():\n    pass\n")
