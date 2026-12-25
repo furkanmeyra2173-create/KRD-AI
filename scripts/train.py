@@ -56,24 +56,31 @@ def main() -> None:
             f"Token data not found: {token_path}. Run scripts/prepare_data.py first."
         )
     tokens = np.load(token_path, mmap_mode="r")
-    if len(tokens) < model_cfg.context_length + 2:
-        raise ValueError("Corpus is too small for the configured context length")
+    block_length = model_cfg.context_length + 1
+    block_count = len(tokens) // block_length
+    if block_count < 2:
+        raise ValueError("Corpus is too small for separate train and validation blocks")
 
-    split = int(len(tokens) * 0.9)
-    if split <= model_cfg.context_length or len(tokens) - split <= model_cfg.context_length:
-        raise ValueError("Corpus needs more tokens for separate train and validation sets")
-
-    batch_size = int(train_cfg["batch_size"])
+    # Shuffle non-overlapping windows before splitting so validation sees a
+    # representative mixture of languages and source types rather than only
+    # the final source appended to the corpus.
+    usable_tokens = block_count * block_length
+    token_blocks = np.asarray(tokens[:usable_tokens]).reshape(block_count, block_length)
+    permutation = np.random.default_rng(seed).permutation(block_count)
+    split = int(block_count * 0.9)
+    if split < 1 or block_count - split < 1:
+        raise ValueError("Corpus needs at least two blocks for train/validation")
     train_batches = TokenBatcher(
-        tokens[:split], model_cfg.context_length, batch_size, device
+        token_blocks[permutation[:split]], model_cfg.context_length, int(train_cfg["batch_size"]), device
     )
     val_batches = TokenBatcher(
-        tokens[split:], model_cfg.context_length, batch_size, device
+        token_blocks[permutation[split:]], model_cfg.context_length, int(train_cfg["batch_size"]), device
     )
 
     model = KRDTransformer(model_cfg).to(device)
     print(f"Device: {device}")
     print(f"Trainable parameters: {count_parameters(model):,}")
+    print(f"Token blocks: {block_count:,} (train={split:,}, validation={block_count - split:,})")
 
     optimizer = torch.optim.AdamW(
         model.parameters(),
@@ -111,9 +118,7 @@ def main() -> None:
         if use_amp and torch.cuda.is_bf16_supported()
         else torch.float16
     )
-    scaler = torch.cuda.amp.GradScaler(
-        enabled=use_amp and amp_dtype == torch.float16
-    )
+    scaler = torch.amp.GradScaler("cuda", enabled=use_amp and amp_dtype == torch.float16)
 
     output_dir = Path(args.output)
     output_dir.mkdir(parents=True, exist_ok=True)
