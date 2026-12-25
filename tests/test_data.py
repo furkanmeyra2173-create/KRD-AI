@@ -1,8 +1,9 @@
 import numpy as np
 import pytest
+import torch
 import sentencepiece as spm
 
-from krd_ai.data import encode_text_file
+from krd_ai.data import TokenBatcher, encode_text_file
 from krd_ai.tokenizer import KRDTokenizer
 
 
@@ -53,3 +54,21 @@ def test_encode_text_file_rejects_empty_corpus(tmp_path):
 
     with pytest.raises(ValueError, match="no non-empty text"):
         encode_text_file(source, model_path, tmp_path / "tokens.npy")
+
+
+def test_token_batcher_samples_complete_shifted_blocks():
+    blocks = np.array([
+        [1, 2, 3, 4],
+        [10, 11, 12, 13],
+    ], dtype=np.uint16)
+    batcher = TokenBatcher(blocks, context_length=3, batch_size=8, device=torch.device("cpu"))
+    x, y = batcher.get_batch()
+    assert x.shape == (8, 3)
+    assert y.shape == (8, 3)
+    assert torch.equal(x[:, 1:], y[:, :-1])
+    assert set(x[:, 0].tolist()).issubset({1, 10})
+
+
+def test_token_batcher_rejects_flat_tokens():
+    with pytest.raises(ValueError, match="two-dimensional"):
+        TokenBatcher(np.arange(20), context_length=4, batch_size=2, device=torch.device("cpu"))
