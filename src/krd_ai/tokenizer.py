@@ -57,16 +57,20 @@ class KRDTokenizer:
         return ids
 
     def decode(self, ids: list[int]) -> str:
-        """Decode dedicated newline/tab markers back to their exact code whitespace."""
+        """Decode tokens, restoring whitespace and omitting control tokens."""
+        control_ids = {token_id for token_id in (self.pad_id, self.bos_id, self.eos_id) if token_id >= 0}
         lines: list[str] = []
         current_line: list[int] = []
         for token_id in ids:
+            token_id = int(token_id)
+            if token_id in control_ids:
+                continue
             if token_id == self.newline_id:
                 lines.append(
                     self.processor.decode(current_line).replace(TAB_TOKEN, "\t")
                 )
                 current_line = []
             else:
-                current_line.append(int(token_id))
+                current_line.append(token_id)
         lines.append(self.processor.decode(current_line).replace(TAB_TOKEN, "\t"))
         return "\n".join(lines)
