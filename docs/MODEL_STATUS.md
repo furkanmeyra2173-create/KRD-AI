@@ -18,6 +18,9 @@ This document tracks the model itself. Application UI work is deliberately out o
 - Text-corpus tokenization and random next-token batch sampling
 - Basic pretraining loop with validation loss and checkpoint saving
 - Provenance-aware corpus builder and Python documentation collector
+- Pinned TheAlgorithms/Python MIT collector with preserved license/contribution evidence
+- Manual GitHub Actions workflow to combine both sources into an expanded coding corpus
+- CI configured to use CPU-only PyTorch wheels to avoid downloading CUDA toolkits for tests
 - Four-file ZIP archive validator and automated validation step in the collector workflow
 - Unit tests and GitHub Actions test workflow
 
