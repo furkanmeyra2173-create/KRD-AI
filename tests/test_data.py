@@ -70,5 +70,5 @@ def test_token_batcher_samples_complete_shifted_blocks():
 
 
 def test_token_batcher_rejects_flat_tokens():
-    with pytest.raises(ValueError, match="two-dimensional"):
+    with pytest.raises(ValueError, match="shape"):
         TokenBatcher(np.arange(20), context_length=4, batch_size=2, device=torch.device("cpu"))
