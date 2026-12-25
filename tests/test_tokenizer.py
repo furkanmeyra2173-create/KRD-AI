@@ -17,6 +17,7 @@ def test_tokenizer_preserves_code_whitespace_and_unicode(tmp_path):
         vocab_size=512,
         model_type="bpe",
         character_coverage=1.0,
+        byte_fallback=True,
         pad_id=0,
         unk_id=1,
         bos_id=2,
@@ -46,7 +47,7 @@ def test_tokenizer_bos_eos_do_not_change_decoded_text(tmp_path):
     spm.SentencePieceTrainer.train(
         input=str(source),
         model_prefix=str(prefix),
-        vocab_size=256,
+        vocab_size=512,
         model_type="bpe",
         character_coverage=1.0,
         pad_id=0,
