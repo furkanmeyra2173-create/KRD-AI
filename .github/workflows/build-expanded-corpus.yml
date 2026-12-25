@@ -1,0 +1,67 @@
+name: Build expanded coding corpus
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  collect-and-build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Collect official Python documentation examples
+        env:
+          PYTHONPATH: src
+        run: |
+          python scripts/collect_python_docs.py \
+            --urls data/raw/python_docs_pages.txt \
+            --output /tmp/python_docs.jsonl \
+            --delay 1.0
+
+      - name: Collect pinned TheAlgorithms Python sources
+        env:
+          PYTHONPATH: src
+        run: |
+          python scripts/collect_thealgorithms.py \
+            --output /tmp/thealgorithms_python.jsonl \
+            --evidence-dir /tmp/thealgorithms_evidence
+
+      - name: Combine records and build deduplicated corpus
+        env:
+          PYTHONPATH: src
+        run: |
+          cat /tmp/python_docs.jsonl /tmp/thealgorithms_python.jsonl \
+            > /tmp/krd_coding_records.jsonl
+          python scripts/build_corpus.py \
+            --input /tmp/krd_coding_records.jsonl \
+            --output /tmp/krd_coding_corpus.txt \
+            --report /tmp/krd_coding_report.json \
+            --manifest /tmp/krd_coding_manifest.jsonl
+          cat /tmp/krd_coding_report.json
+
+      - name: Upload source records, license evidence and corpus
+        uses: actions/upload-artifact@v4
+        with:
+          name: krd-ai-expanded-coding-corpus
+          path: |
+            /tmp/python_docs.jsonl
+            /tmp/thealgorithms_python.jsonl
+            /tmp/thealgorithms_evidence/LICENSE.md
+            /tmp/thealgorithms_evidence/CONTRIBUTING.md
+            /tmp/thealgorithms_evidence/collection_report.json
+            /tmp/krd_coding_records.jsonl
+            /tmp/krd_coding_corpus.txt
+            /tmp/krd_coding_report.json
+            /tmp/krd_coding_manifest.jsonl
+          if-no-files-found: error
+          retention-days: 30
