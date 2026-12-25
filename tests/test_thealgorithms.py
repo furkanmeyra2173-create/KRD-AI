@@ -35,7 +35,7 @@ def test_collector_accepts_only_mit_governed_algorithm_python_files():
     assert records[0]["repository_commit"] == COMMIT
     assert records[0]["source_url"].endswith("/sorts/quick_sort.py")
     assert b"MIT License" in license_text
-    assert b"distributed under the MIT License" in contribution_text
+    assert b"distributed under the [MIT License](LICENSE.md)" in contribution_text
 
 
 def test_collector_rejects_archive_without_license_evidence():
