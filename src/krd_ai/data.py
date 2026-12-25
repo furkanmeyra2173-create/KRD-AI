@@ -34,33 +34,30 @@ def encode_text_file(
 
 
 class TokenBatcher:
-    """Random contiguous next-token batches from a one-dimensional token array."""
+    """Sample complete, non-overlapping token windows prepared by the trainer."""
 
     def __init__(
         self,
-        tokens: np.ndarray,
+        token_blocks: np.ndarray,
         context_length: int,
         batch_size: int,
         device: torch.device,
     ) -> None:
-        if tokens.ndim != 1:
-            raise ValueError("tokens must be a one-dimensional array")
-        if len(tokens) <= context_length:
-            raise ValueError("Not enough tokens for one training sequence")
-        self.tokens = tokens
+        if token_blocks.ndim != 2:
+            raise ValueError("token_blocks must have shape [num_blocks, context_length + 1]")
+        if token_blocks.shape[1] != context_length + 1:
+            raise ValueError("each token block must contain context_length + 1 tokens")
+        if token_blocks.shape[0] < 1:
+            raise ValueError("at least one token block is required")
+        self.token_blocks = token_blocks
         self.context_length = context_length
         self.batch_size = batch_size
         self.device = device
 
     def get_batch(self) -> tuple[torch.Tensor, torch.Tensor]:
-        starts = np.random.randint(
-            0, len(self.tokens) - self.context_length - 1, size=self.batch_size
-        )
-        x = np.stack([self.tokens[i : i + self.context_length] for i in starts])
-        y = np.stack(
-            [self.tokens[i + 1 : i + self.context_length + 1] for i in starts]
-        )
+        indices = np.random.randint(0, len(self.token_blocks), size=self.batch_size)
+        blocks = self.token_blocks[indices].astype(np.int64, copy=False)
         return (
-            torch.as_tensor(x.astype(np.int64), device=self.device),
-            torch.as_tensor(y.astype(np.int64), device=self.device),
+            torch.as_tensor(blocks[:, :-1], device=self.device),
+            torch.as_tensor(blocks[:, 1:], device=self.device),
         )
