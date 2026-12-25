@@ -25,8 +25,8 @@ PG_LICENSE = "LicenseRef-PG-US-PD"
 PG_ROOT = "https://www.gutenberg.org"
 
 
-def extract_gutenberg_text(raw: str) -> tuple[str, str]:
-    """Return (body, header); require the standard start/end markers."""
+def extract_gutenberg_text(raw: str, catalog_text: str) -> tuple[str, str]:
+    """Return (body, header); require markers and catalog copyright metadata."""
     start = re.search(
         r"\*\*\*\s*START OF (?:THE|THIS) PROJECT GUTENBERG EBOOK.*?\*\*\*",
         raw, flags=re.IGNORECASE | re.DOTALL,
@@ -38,8 +38,8 @@ def extract_gutenberg_text(raw: str) -> tuple[str, str]:
     if not start or not end or end.start() <= start.end():
         raise ValueError("Project Gutenberg start/end markers were not found")
     header = raw[:start.start()]
-    if not re.search(r"public domain in the united states|not copyrighted in the united states", header, re.I):
-        raise ValueError("Gutenberg header does not explicitly state US public-domain status")
+    if not re.search(r"public domain in the usa", catalog_text, re.I):
+        raise ValueError("Gutenberg catalog page does not state 'Public domain in the USA'")
     return raw[start.end():end.start()].strip(), header
 
 
@@ -68,6 +68,17 @@ def fetch_book(book: dict, delay: float = 1.0) -> tuple[str, str, str]:
     page_url = f"{PG_ROOT}/ebooks/{ebook_id}"
     text_url = f"{PG_ROOT}/cache/epub/{ebook_id}/pg{ebook_id}.txt"
     request = Request(text_url, headers={"User-Agent": "KRD-AI-Research/0.1 (dataset provenance contact: repository owner)"})
+    page_request = Request(page_url, headers={"User-Agent": "KRD-AI-Research/0.1"})
+    with urlopen(page_request, timeout=45) as response:
+        page_final_url = response.geturl()
+        if not page_final_url.startswith(PG_ROOT + "/"):
+            raise ValueError(f"Unexpected catalog redirect host for ebook {ebook_id}")
+        catalog_html = response.read(2 * 1024 * 1024 + 1).decode("utf-8", errors="strict")
+    if len(catalog_html) > 2 * 1024 * 1024:
+        raise ValueError(f"Catalog page for ebook {ebook_id} exceeds 2 MiB")
+    catalog_text = re.sub(r"<[^>]+>", " ", catalog_html)
+    catalog_text = re.sub(r"\\s+", " ", catalog_text)
+
     with urlopen(request, timeout=45) as response:
         final_url = response.geturl()
         if not final_url.startswith(PG_ROOT + "/"):
@@ -76,7 +87,7 @@ def fetch_book(book: dict, delay: float = 1.0) -> tuple[str, str, str]:
     if len(raw_bytes) > 10 * 1024 * 1024:
         raise ValueError(f"Ebook {ebook_id} exceeds 10 MiB")
     raw = raw_bytes.decode("utf-8-sig", errors="strict")
-    body, header = extract_gutenberg_text(raw)
+    body, header = extract_gutenberg_text(raw, catalog_text)
     if delay:
         time.sleep(delay)
     return body, header, page_url
@@ -104,7 +115,7 @@ def collect(turkish_seed: Path, output: Path, evidence_path: Path, delay: float 
                 "source_name": f"Project Gutenberg #{book['ebook_id']} — {book['title']}",
                 "retrieved_at": retrieved_at,
                 "author_death_year": int(book["death_year"]),
-                "rights_basis": "Project Gutenberg header states public domain in the USA; curated original author died before 1956.",
+                "rights_basis": "Project Gutenberg catalog page states public domain in the USA; curated original author died before 1956.",
                 "source_record": index,
             })
         evidence.append({
@@ -112,7 +123,7 @@ def collect(turkish_seed: Path, output: Path, evidence_path: Path, delay: float 
             "landing_page": page_url,
             "text_url": text_url,
             "header_excerpt": header[:1200],
-            "public_domain_us_header_verified": True,
+            "public_domain_us_catalog_verified": True,
             "author_death_year_cutoff_passed": True,
             "paragraph_records": len(chunks),
         })
