@@ -1,0 +1,117 @@
+name: Tokenizer and training smoke test
+
+on:
+  workflow_dispatch:
+    inputs:
+      corpus_run_id:
+        description: "Successful Build expanded coding corpus workflow run ID"
+        required: true
+        default: "51779793564"
+        type: string
+
+permissions:
+  actions: read
+  contents: read
+
+jobs:
+  tokenizer-and-smoke-train:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Download verified corpus artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: krd-ai-expanded-coding-corpus
+          run-id: ${{ inputs.corpus_run_id }}
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          path: data/expanded
+
+      - name: Verify corpus files
+        run: |
+          test -s data/expanded/krd_coding_corpus.txt
+          test -s data/expanded/krd_coding_report.json
+          cat data/expanded/krd_coding_report.json
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          report = json.loads(Path("data/expanded/krd_coding_report.json").read_text())
+          assert report["accepted_records"] == 1522, report
+          assert report["unique_content_sha256"] == 1522, report
+          assert report["licenses"]["MIT"] == 1354, report
+          assert report["licenses"]["0BSD"] == 169, report
+          print("Corpus validation: PASS")
+          PY
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+
+      - name: Install CPU dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install --index-url https://download.pytorch.org/whl/cpu "torch>=2.4"
+          pip install "numpy>=1.26" "PyYAML>=6.0" "sentencepiece>=0.2.0" "pytest>=8.0"
+          pip install -e . --no-deps
+
+      - name: Run project tests
+        env:
+          PYTHONPATH: src
+        run: pytest -q
+
+      - name: Train KRD tokenizer from scratch
+        run: |
+          python scripts/train_tokenizer.py \
+            --input data/expanded/krd_coding_corpus.txt \
+            --vocab-size 8192 \
+            --model-prefix tokenizer/krd
+
+      - name: Encode corpus
+        env:
+          PYTHONPATH: src
+        run: |
+          python scripts/prepare_data.py \
+            --input data/expanded/krd_coding_corpus.txt \
+            --tokenizer tokenizer/krd.model \
+            --output data/processed/tokens.npy
+
+      - name: Run short CPU training smoke test
+        env:
+          PYTHONPATH: src
+        run: |
+          cat > /tmp/smoke-training.yaml <<'YAML'
+          training:
+            seed: 42
+            batch_size: 2
+            gradient_accumulation_steps: 1
+            max_steps: 10
+            learning_rate: 0.0001
+            min_learning_rate: 0.00001
+            weight_decay: 0.1
+            warmup_steps: 2
+            precision: "fp32"
+            gradient_clip_norm: 1.0
+            save_interval: 10
+            evaluation_interval: 5
+          YAML
+          python scripts/train.py \
+            --training-config /tmp/smoke-training.yaml \
+            --tokens data/processed/tokens.npy \
+            --tokenizer tokenizer/krd.model \
+            --output checkpoints/smoke
+
+      - name: Upload tokenizer, token data and smoke checkpoint
+        uses: actions/upload-artifact@v4
+        with:
+          name: krd-ai-tokenizer-smoke-test
+          path: |
+            tokenizer/krd.model
+            tokenizer/krd.vocab
+            data/processed/tokens.npy
+            checkpoints/smoke/latest.pt
+          if-no-files-found: error
+          retention-days: 30
