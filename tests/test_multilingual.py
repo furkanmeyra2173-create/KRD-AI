@@ -11,7 +11,7 @@ This is a sufficiently long body paragraph for the test fixture.
 *** END OF THE PROJECT GUTENBERG EBOOK TEST ***"""
     body, header = extract_gutenberg_text(raw, "Copyright | Public domain in the USA.")
     assert "sufficiently long body" in body
-    assert "Header" in header
+    assert "This eBook" in header
 
 
 def test_extract_gutenberg_rejects_missing_rights_statement():
@@ -19,7 +19,7 @@ def test_extract_gutenberg_rejects_missing_rights_statement():
 *** START OF THE PROJECT GUTENBERG EBOOK TEST ***
 Some text.
 *** END OF THE PROJECT GUTENBERG EBOOK TEST ***"""
-    with pytest.raises(ValueError, match="US public-domain"):
+    with pytest.raises(ValueError, match="catalog page"):
         extract_gutenberg_text(raw, "Copyright | Copyrighted under license.")
 
 
