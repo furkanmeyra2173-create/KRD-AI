@@ -1,0 +1,59 @@
+KRD AI için hazırlanan bu metin, günlük yaşamı anlatan özgün bir Türkçe eğitim örneğidir. İnsanlar bir işi öğrenirken önce amacını belirler, sonra işi küçük adımlara ayırır. Her adımın sonucunu kontrol etmek hataları erken bulmayı sağlar.
+
+Bir bilgisayar, kendisine verilen komutları belirli bir sırayla işler. Donanım fiziksel parçalardan oluşur; işlemci hesaplama yapar, bellek geçici verileri tutar, depolama birimi dosyaları saklar. Yazılım ise donanıma hangi işlemleri yapacağını söyler.
+
+Programlama dili, insanın bilgisayara talimat vermesini kolaylaştıran kurallar bütünüdür. Bir program değişkenler, koşullar, döngüler ve fonksiyonlar kullanabilir. Değişken bir değeri saklar, koşul bir karar verir, döngü tekrarlanan işleri yürütür.
+
+Bir algoritma, bir problemi çözmek için izlenen açık ve sonlu adımlar dizisidir. İyi bir algoritma doğru sonuç üretmeli ve gereksiz işlem yapmamalıdır. Aynı problem farklı algoritmalarla çözülebilir; hız ve bellek kullanımı karşılaştırılarak uygun yöntem seçilir.
+
+Bir metin dosyası karakterlerden oluşur. UTF-8 kodlaması Türkçe karakterleri ve dünyanın birçok yazı sistemini temsil edebilir. Dosya okunurken kullanılan kodlama ile dosyanın gerçek kodlaması uyuşmazsa harfler bozuk görünebilir.
+
+İnternet, dünya çapındaki ağların birbirine bağlanmasıyla oluşur. Bir tarayıcı web sunucusuna istek gönderir ve sunucu yanıt döndürür. HTTPS bağlantısı, istemci ile sunucu arasındaki iletişimi şifreleyerek aktarım sırasında gizliliği ve bütünlüğü korumaya yardımcı olur.
+
+Bir yapay zekâ dil modeli, metindeki sıradaki parçayı tahmin etmeyi öğrenebilir. Eğitim sırasında model tahminini gerçek sonraki token ile karşılaştırır ve hata değerini azaltacak biçimde ağırlıklarını günceller. Bu süreç çok sayıda örnek ve yeterli hesaplama gerektirir.
+
+Eğitim verisinin miktarı kadar kalitesi de önemlidir. Yinelenen, bozuk veya yanlış etiketlenmiş örnekler modelin öğrenmesini olumsuz etkileyebilir. Kaynağı, lisansı ve dili kayıt altına alınan veriler daha sonra denetlenebilir.
+
+Bir eğitim ve doğrulama kümesi birbirinden ayrı tutulmalıdır. Model eğitim kümesindeki örneklerden öğrenir; doğrulama kümesi ise daha önce görmediği örneklerdeki başarımı ölçmeye yardım eder. Doğrulama sonucu tek başına genel zekâyı göstermez.
+
+Bir yazılım hatası her zaman aynı nedenle ortaya çıkmaz. Önce hata mesajı dikkatle okunmalı, sonra sorunun tekrar üretilebildiği en küçük örnek hazırlanmalıdır. Küçük bir test, çok sayıda dosyayı aynı anda değiştirmekten daha kolay incelenir.
+
+Türkçede kelimeler ek alarak farklı anlam ve görevler kazanabilir. Bu nedenle Türkçe metin işleyen bir model, yalnızca sık görülen kelimeleri değil ekleri ve kelime köklerini de temsil edebilmelidir. Noktalama işaretleri ve büyük harf kullanımı da anlamı etkileyebilir.
+
+Almanca isimler büyük harfle başlar ve cümle yapısı Türkçeden farklıdır. Almanca öğrenen biri artikelleri, fiil çekimlerini ve kelime sırasını birlikte çalışmalıdır. Kısa cümleler kurup bunları düzenli biçimde tekrar etmek öğrenmeyi kolaylaştırır.
+
+İngilizcede temel cümle sırası çoğunlukla özne, fiil ve nesnedir. Zamanlar eylemin ne zaman gerçekleştiğini anlatır. Bir kelimenin anlamı bağlama göre değişebileceğinden, kelimeleri tek başına ezberlemek yerine cümle içinde öğrenmek yararlıdır.
+
+Bir fonksiyon, belirli bir işi yapan ve gerektiğinde tekrar çağrılabilen kod parçasıdır. Fonksiyonlar parametre alabilir ve sonuç döndürebilir. Kodun küçük fonksiyonlara ayrılması test etmeyi, okumayı ve bakım yapmayı kolaylaştırır.
+
+Bir veri kümesindeki yinelenen satırlar eğitimde aynı örneğe gereğinden fazla ağırlık verebilir. Yinelenen kayıtları belirlemek için metnin normalize edilmiş biçiminden bir özet değer üretilebilir. SHA-256 gibi özetler aynı içeriği bulmaya yardımcı olur.
+
+Bir mobil uygulama tasarlanırken ekran boyutları ve erişilebilirlik dikkate alınmalıdır. Düğmeler parmakla rahatça seçilebilecek büyüklükte olmalı, metin yeterli kontrasta sahip olmalıdır. Uygulama farklı ekranlarda test edilmeden hazır kabul edilmemelidir.
+
+Pil tüketimini azaltmak için gereksiz arka plan işlemleri sınırlandırılabilir. Ağ istekleri uygun aralıklarla yapılmalı ve büyük dosyalar indirilirken bağlantı hataları ele alınmalıdır. Kullanıcıya ilerleme ve hata durumu açıkça gösterilmelidir.
+
+Bir dosyanın yedeği, asıl dosyanın kaybolması veya bozulması durumunda geri dönüş sağlar. Yedeklerin yalnızca oluşturulması yeterli değildir; gerektiğinde açılabildikleri de düzenli olarak test edilmelidir.
+
+Bilimsel bir iddia kanıtlarla desteklenmelidir. Bir deneyde değiştirilen etken, ölçülen sonuç ve sabit tutulan koşullar açıkça belirtilir. Tek bir gözlem her zaman genel bir kural çıkarmak için yeterli değildir.
+
+Matematikte bir değişken bilinmeyen veya değişebilen bir değeri temsil eder. Denklem iki ifadenin eşit olduğunu söyler. Bir denklemi çözerken her iki tarafa aynı işlemi uygulamak eşitliği korur.
+
+Bir harita, konumları ve aralarındaki ilişkileri gösterir. Ölçek, haritadaki uzaklık ile gerçek uzaklık arasındaki oranı belirtir. Yön, mesafe ve işaretler birlikte kullanıldığında yol bulmak kolaylaşır.
+
+Su döngüsünde su buharlaşır, atmosferde yoğunlaşır ve yağış olarak yeryüzüne döner. Güneş enerjisi bu döngünün önemli itici güçlerinden biridir. Su kaynaklarını korumak hem insanlar hem de doğal yaşam için gereklidir.
+
+Bir ekip projesinde görevler açıkça paylaşılmalıdır. Her değişiklik açıklayıcı bir kayıtla saklanırsa önceki sürümlere dönmek ve hatanın nerede başladığını bulmak kolaylaşır. Sürüm kontrolü bu amaçla kullanılan temel araçlardan biridir.
+
+Güvenli parola tahmin edilmesi zor, başka hesaplarda tekrar kullanılmayan bir parola olmalıdır. İki aşamalı doğrulama hesaba ek koruma sağlar. Parolalar ve erişim anahtarları kaynak koduna veya herkese açık dosyalara yazılmamalıdır.
+
+Bir web API'si uygulamaların belirli kurallar üzerinden veri alışverişi yapmasını sağlar. İstek yöntemi, adres, başlıklar ve gövde doğru biçimde hazırlanmalıdır. Sunucu yanıtındaki durum kodu işlemin sonucunu anlamaya yardım eder.
+
+Bir veritabanı bilgileri düzenli biçimde saklar. Tablolar satır ve sütunlardan oluşabilir; birincil anahtar her kaydı ayırt eder. Yedekleme, erişim kontrolü ve veri doğrulama güvenilir bir sistemin temel parçalarıdır.
+
+Bir modelin başarısı yalnızca eğitim kaybıyla değerlendirilmemelidir. Farklı görevlerde ölçüm yapılmalı, sonuçlar sabit test kümeleriyle karşılaştırılmalıdır. Test soruları eğitim verisine sızarsa ölçüm gerçekte olduğundan daha iyi görünebilir.
+
+Bir metin üretim sisteminde sıcaklık değeri örnekleme çeşitliliğini etkiler. Düşük sıcaklık daha tutarlı ve tahmin edilebilir seçimler yapabilir; yüksek sıcaklık daha çeşitli sonuçlar doğurabilir. Hiçbir ayar yanlış bilgiyi tek başına engellemez.
+
+Bir proje planı ulaşılabilir hedefler içermelidir. Önce çalışan küçük bir sürüm hazırlanır, sonra ölçülen eksikler sırayla giderilir. Büyük hedefleri küçük ve test edilebilir aşamalara bölmek ilerlemeyi görünür kılar.
+
+Öğrenirken yanlış cevap vermek sürecin doğal bir parçasıdır. Hatanın nedeni incelenir, doğru yöntem denenir ve sonuç yeniden kontrol edilir. Düzenli tekrar, merak ve sabır uzun vadeli gelişimi destekler.
