@@ -1,0 +1,93 @@
+name: Build multilingual KRD AI corpus
+
+on:
+  workflow_dispatch:
+
+permissions:
+  actions: read
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Download verified coding corpus records
+        uses: actions/download-artifact@v4
+        with:
+          name: krd-ai-expanded-coding-corpus
+          run-id: 51779793564
+          github-token: ${{ github.token }}
+          path: /tmp/coding-corpus
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Collect English, German and original Turkish text
+        env:
+          PYTHONPATH: src
+        run: |
+          python scripts/collect_multilingual_text.py \
+            --turkish-seed data/seed/turkish_original.txt \
+            --output /tmp/multilingual_records.jsonl \
+            --evidence /tmp/multilingual_evidence.json \
+            --delay 1.0
+
+      - name: Merge coding and multilingual records
+        env:
+          PYTHONPATH: src
+        run: |
+          cat /tmp/coding-corpus/krd_coding_records.jsonl /tmp/multilingual_records.jsonl > /tmp/krd_all_records.jsonl
+          python scripts/build_corpus.py \
+            --input /tmp/krd_all_records.jsonl \
+            --output /tmp/krd_multilingual_corpus.txt \
+            --report /tmp/krd_multilingual_report.json \
+            --manifest /tmp/krd_multilingual_manifest.jsonl
+          cat /tmp/krd_multilingual_report.json
+
+      - name: Install tokenizer dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install "numpy>=1.26" "PyYAML>=6.0" "sentencepiece>=0.2.0" "pytest>=8.0"
+          pip install -e . --no-deps
+
+      - name: Run tests
+        env:
+          PYTHONPATH: src
+        run: pytest -q
+
+      - name: Train a new tokenizer from scratch on combined data
+        run: |
+          mkdir -p /tmp/krd-tokenizer
+          python scripts/train_tokenizer.py \
+            --input /tmp/krd_multilingual_corpus.txt \
+            --vocab-size 8192 \
+            --model-prefix /tmp/krd-tokenizer/krd
+
+      - name: Encode combined corpus
+        run: |
+          mkdir -p /tmp/krd-data
+          python scripts/prepare_data.py \
+            --input /tmp/krd_multilingual_corpus.txt \
+            --tokenizer /tmp/krd-tokenizer/krd.model \
+            --output /tmp/krd-data/tokens.npy
+
+      - name: Upload multilingual dataset and tokenizer
+        uses: actions/upload-artifact@v4
+        with:
+          name: krd-ai-multilingual-dataset
+          path: |
+            /tmp/krd_multilingual_corpus.txt
+            /tmp/krd_multilingual_report.json
+            /tmp/krd_multilingual_manifest.jsonl
+            /tmp/multilingual_records.jsonl
+            /tmp/multilingual_evidence.json
+            /tmp/krd-tokenizer/krd.model
+            /tmp/krd-tokenizer/krd.vocab
+            /tmp/krd-data/tokens.npy
+          retention-days: 30
