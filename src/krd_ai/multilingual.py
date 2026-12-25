@@ -1,7 +1,7 @@
 """Collect small, provenance-tracked multilingual text data for KRD AI.
 
-Project Gutenberg texts are accepted only when their downloaded header explicitly
-states US public-domain status and the curated author death year is before 1956.
+Project Gutenberg texts are accepted only when their catalog page explicitly
+states US public-domain status and the curated original author's death year is before 1956.
 This is a conservative screening rule for the selected classic authors, not legal
 advice or a blanket guarantee for every jurisdiction.
 """
@@ -77,7 +77,7 @@ def fetch_book(book: dict, delay: float = 1.0) -> tuple[str, str, str]:
     if len(catalog_html) > 2 * 1024 * 1024:
         raise ValueError(f"Catalog page for ebook {ebook_id} exceeds 2 MiB")
     catalog_text = re.sub(r"<[^>]+>", " ", catalog_html)
-    catalog_text = re.sub(r"\\s+", " ", catalog_text)
+    catalog_text = re.sub(r"\s+", " ", catalog_text)
 
     with urlopen(request, timeout=45) as response:
         final_url = response.geturl()
