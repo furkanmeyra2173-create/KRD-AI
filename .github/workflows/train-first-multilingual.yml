@@ -1,0 +1,112 @@
+name: KRD AI first multilingual training run
+
+on:
+  workflow_dispatch:
+    inputs:
+      max_steps:
+        description: "Number of CPU training steps for this first real run"
+        required: true
+        default: "200"
+
+permissions:
+  actions: read
+  contents: read
+
+jobs:
+  train:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Download multilingual corpus and tokenizer
+        uses: actions/download-artifact@v4
+        with:
+          name: krd-ai-multilingual-dataset
+          run-id: 51789990297
+          github-token: ${{ github.token }}
+          path: /tmp/krd-data
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install CPU dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install --index-url https://download.pytorch.org/whl/cpu "torch>=2.4"
+          pip install "numpy>=1.26" "PyYAML>=6.0" "sentencepiece>=0.2.0" "pytest>=8.0"
+          pip install -e . --no-deps
+
+      - name: Run project tests
+        env:
+          PYTHONPATH: src
+        run: pytest -q
+
+      - name: Prepare bounded CPU training configuration
+        env:
+          MAX_STEPS: ${{ inputs.max_steps }}
+        run: |
+          python - <<'PY'
+          import os, yaml
+          steps = int(os.environ["MAX_STEPS"])
+          if not 50 <= steps <= 500:
+              raise SystemExit("max_steps must be between 50 and 500 for this CPU run")
+          config = {
+              "training": {
+                  "seed": 42,
+                  "batch_size": 4,
+                  "gradient_accumulation_steps": 4,
+                  "max_steps": steps,
+                  "learning_rate": 0.0002,
+                  "min_learning_rate": 0.00002,
+                  "weight_decay": 0.1,
+                  "warmup_steps": 10,
+                  "precision": "fp32",
+                  "gradient_clip_norm": 1.0,
+                  "save_interval": 50,
+                  "evaluation_interval": 25
+              }
+          }
+          with open("/tmp/krd-training.yaml", "w", encoding="utf-8") as f:
+              yaml.safe_dump(config, f, sort_keys=False)
+          print(yaml.safe_dump(config, sort_keys=False))
+          PY
+
+      - name: Train KRD AI from random initialization
+        env:
+          PYTHONPATH: src
+        run: |
+          python scripts/train.py \
+            --model-config config/model.yaml \
+            --training-config /tmp/krd-training.yaml \
+            --tokens /tmp/krd-data/krd-data/tokens.npy \
+            --tokenizer /tmp/krd-data/krd-tokenizer/krd.model \
+            --output /tmp/krd-checkpoints 2>&1 | tee /tmp/training.log
+
+      - name: Generate sample outputs in three languages and code
+        env:
+          PYTHONPATH: src
+        run: |
+          python scripts/generate.py --checkpoint /tmp/krd-checkpoints/latest.pt --tokenizer /tmp/krd-data/krd-tokenizer/krd.model --prompt "Merhaba, bugün" --max-new-tokens 64 --temperature 0.7 > /tmp/sample-tr.txt
+          python scripts/generate.py --checkpoint /tmp/krd-checkpoints/latest.pt --tokenizer /tmp/krd-data/krd-tokenizer/krd.model --prompt "Hello, today" --max-new-tokens 64 --temperature 0.7 > /tmp/sample-en.txt
+          python scripts/generate.py --checkpoint /tmp/krd-checkpoints/latest.pt --tokenizer /tmp/krd-data/krd-tokenizer/krd.model --prompt "Guten Tag, heute" --max-new-tokens 64 --temperature 0.7 > /tmp/sample-de.txt
+          python scripts/generate.py --checkpoint /tmp/krd-checkpoints/latest.pt --tokenizer /tmp/krd-data/krd-tokenizer/krd.model --prompt $'def fibonacci(n):\n    ' --max-new-tokens 64 --temperature 0.7 > /tmp/sample-code.txt
+
+      - name: Upload first training checkpoint and evaluation samples
+        uses: actions/upload-artifact@v4
+        with:
+          name: krd-ai-first-multilingual-training
+          path: |
+            /tmp/krd-checkpoints/latest.pt
+            /tmp/training.log
+            /tmp/sample-tr.txt
+            /tmp/sample-en.txt
+            /tmp/sample-de.txt
+            /tmp/sample-code.txt
+            /tmp/krd-data/krd-tokenizer/krd.model
+            /tmp/krd-data/krd-tokenizer/krd.vocab
+            /tmp/krd-data/krd-data/tokens.npy
+          retention-days: 30
