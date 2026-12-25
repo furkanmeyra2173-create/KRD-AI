@@ -63,7 +63,7 @@ def collect_archive_records(
         contribution_text = archive.read(members[contribution_paths[0]]).decode("utf-8")
         if "MIT License" not in license_text:
             raise ValueError("Pinned repository LICENSE.md does not declare MIT")
-        if not re.search(r"distributed under the \\[?MIT License", contribution_text, flags=re.IGNORECASE):
+        if not re.search(r"distributed under the \[?MIT License", contribution_text, flags=re.IGNORECASE):
             raise ValueError("Contribution terms do not confirm merged work is MIT-licensed")
 
         timestamp = retrieved_at or datetime.now(timezone.utc).isoformat()
